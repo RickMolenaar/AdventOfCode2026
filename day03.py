@@ -9,7 +9,12 @@ def parse_example():
     return parse_input('day03example.txt')
 
 def format_input(inp: list[str]):
-    return [[c == '#' for c in line] for line in inp]
+    trees = set()
+    for y, line in enumerate(inp):
+        for x, c in enumerate(line):
+            if c == '#':
+                trees.add((x, y))
+    return [[c == '#' for c in line] for line in inp], trees
 
 def print_map(inp, highlights = None):
     if highlights is None:
@@ -26,35 +31,27 @@ def print_map(inp, highlights = None):
 
 def solve(inp, part, example):
     squares = 0
-    if example and part == 2:
-        print_map(inp)
-    for y in range(len(inp)):
-        for x in range(len(inp[y])):
-            if not inp[y][x]:
-                continue
-            for dx in range(1, len(inp[y]) - x):
+    tree_map, trees = inp
+    for (x, y) in sorted(trees.copy(), key = lambda t: t[::-1]):
+        if part == 1:
+            for dx in range(1, len(tree_map[y]) - x):
                 x2 = x + dx
-                if part == 1:
-                    y2 = y + dx
-                    if y2 >= len(inp):
-                        break
-                    squares += inp[y2][x] and inp[y][x2] and inp[y2][x2]
-                else:
-                    for dy in range(0, len(inp) - y):
-                        y2 = y + dy
-                        x3 = x2 - dy
-                        y3 = y2 + dx
-                        x4 = x3 - dx
-                        y4 = y3 - dy
-                        if any(v < 0 for v in (x2, y2, x3, y3, x4, y4)):
-                            continue
-                        try:
-                            is_square = inp[y2][x2] and inp[y3][x3] and inp[y4][x4]
-                            # if example and is_square:
-                            #     print_map(inp, ((x, y), (x2, y2), (x3, y3), (x4, y4)))
-                            squares += is_square
-                        except IndexError:
-                            pass
+                y2 = y + dx
+                if y2 >= len(tree_map):
+                    break
+                squares += (x, y2) in trees and (x2, y) in trees and (x2, y2) in trees
+        else:
+            for (x2, y2) in trees:
+                if (x, y) == (x2, y2) or x2 <= x or y2 < y:
+                    continue
+                dx, dy = x2 - x, y2 - y
+                y2 = y + dy
+                x3 = x2 - dy
+                y3 = y2 + dx
+                x4 = x3 - dx
+                y4 = y3 - dy
+                squares += (x2, y2) in trees and (x3, y3) in trees and (x4, y4) in trees
+            trees.remove((x, y))
     return squares
 
 def main():
