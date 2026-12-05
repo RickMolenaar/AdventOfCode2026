@@ -55,16 +55,15 @@ def solve(funcs, part, example):
                 for key3 in funcs:
                     reachable.add(key3(key2(key1(0))))
     else:
-        while True:
-            new_reachable = set()
+        to_check = set()
+        to_check.add(0)
+        while to_check:
+            v = to_check.pop()
             for key in funcs:
-                for current in reachable:
-                    v = key(current)
-                    if v < 10000:
-                        new_reachable.add(v)
-            if not new_reachable.difference(reachable):
-                break
-            reachable.update(new_reachable)
+                new_v = key(v)
+                if new_v < 10000 and new_v not in reachable:
+                    reachable.add(new_v)
+                    to_check.add(new_v)
     return sum(reachable)
 
 def main():
